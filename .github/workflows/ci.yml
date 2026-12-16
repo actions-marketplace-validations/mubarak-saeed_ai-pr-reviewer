@@ -38,4 +38,4 @@ jobs:
         run: git diff --exit-code -- dist/
 
       - name: Validate YAML
-        run: ruby -ryaml -e 'ARGV.each { |file| YAML.load_file(file); puts "OK #{file}" }' action.yml .github/workflows/*.yml
+        run: ruby -ryaml -e 'ARGV.each { |file| YAML.load_file(file); puts file }' action.yml .github/workflows/*.yml
