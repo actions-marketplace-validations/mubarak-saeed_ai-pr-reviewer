@@ -1,0 +1,30 @@
+# Monorepo: review only the API package, with path policies and a quality report.
+name: AI PR Review (Monorepo API)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ["packages/api/**"]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  ai-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: mubarak-saeed/ai-pr-reviewer@v2
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PROVIDER: openai
+          INCLUDE_FILES: |
+            packages/api/**
+          PATH_POLICIES: |
+            packages/api/src/auth/** :: Treat every authorization change as high risk.
+            **/*.sql :: Check migrations for locking, backfill, and rollback safety.
+          REPORT_PATH: ai-review-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-review-report
+          path: ai-review-report.json

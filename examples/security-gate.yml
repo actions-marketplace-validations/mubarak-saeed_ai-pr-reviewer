@@ -1,0 +1,22 @@
+# Strict gate: fail the check on critical findings, resolve outdated threads.
+name: AI PR Review (Security Gate)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  ai-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: mubarak-saeed/ai-pr-reviewer@v2
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PROVIDER: anthropic
+          MIN_SEVERITY: medium
+          MIN_CONFIDENCE: "0.75"
+          FAIL_ON_SEVERITY: critical
+          RESOLVE_OUTDATED: "true"

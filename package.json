@@ -1,0 +1,47 @@
+{
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@actions/github": "^9.0.0",
+    "minimatch": "^10.0.1"
+  },
+  "description": "Review pull requests with AI using your own API key (BYOK). Zero-server GitHub Action.",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vercel/ncc": "^0.45.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "main": "dist/index.js",
+  "name": "ai-pr-reviewer",
+  "private": true,
+  "scripts": {
+    "build": "ncc build src/index.ts -o dist --source-map --license licenses.txt",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "2.0.0",
+  "author": "Mubarak Saeed",
+  "homepage": "https://github.com/mubarak-saeed/ai-pr-reviewer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mubarak-saeed/ai-pr-reviewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mubarak-saeed/ai-pr-reviewer/issues"
+  },
+  "keywords": [
+    "github-action",
+    "ai",
+    "code-review",
+    "pull-request",
+    "gemini",
+    "openai",
+    "anthropic",
+    "byok"
+  ]
+}

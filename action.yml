@@ -1,0 +1,111 @@
+name: "AI PR Reviewer"
+description: "Review pull requests with AI using your own API key (BYOK). Zero-server, privacy-first."
+author: "Mubarak Saeed"
+
+inputs:
+  GITHUB_TOKEN:
+    description: "GitHub token used to read the pull request and publish review comments"
+    required: true
+  AI_API_KEY:
+    description: "API key for the selected AI provider. Pass it from GitHub Secrets only."
+    required: true
+  PROVIDER:
+    description: "AI provider: gemini, openai, or anthropic"
+    required: false
+    default: "gemini"
+  MODEL:
+    description: "AI model name. Leave empty to use the provider default"
+    required: false
+    default: ""
+  LANGUAGE:
+    description: "Review language code (en, ar, fr, es, ...) or auto"
+    required: false
+    default: "en"
+  EXCLUDE_FILES:
+    description: "Additional glob patterns to exclude, separated by commas or new lines"
+    required: false
+    default: ""
+  CUSTOM_PROMPT:
+    description: "Additional review instructions for the AI model"
+    required: false
+    default: ""
+  REVIEW_MODE:
+    description: "Review output mode: summary, inline, or both"
+    required: false
+    default: "both"
+  MAX_FILES:
+    description: "Maximum number of files to review after filtering"
+    required: false
+    default: "50"
+  MAX_DIFF_CHARS:
+    description: "Maximum approximate diff size (characters) sent to the model"
+    required: false
+    default: "200000"
+  MAX_INLINE_COMMENTS:
+    description: "Maximum number of inline comments per run"
+    required: false
+    default: "20"
+  MIN_SEVERITY:
+    description: "Minimum severity to report: info, low, medium, high, critical"
+    required: false
+    default: "low"
+  MIN_CONFIDENCE:
+    description: "Minimum confidence (0-1) to accept a finding"
+    required: false
+    default: "0.60"
+  FAIL_ON_SEVERITY:
+    description: "Fail the action when a finding at or above this severity exists (empty = never)"
+    required: false
+    default: ""
+  INCLUDE_DRAFTS:
+    description: "Review draft pull requests"
+    required: false
+    default: "false"
+  TIMEOUT_SECONDS:
+    description: "Timeout per AI provider request, in seconds"
+    required: false
+    default: "120"
+  INCLUDE_FILES:
+    description: "Optional glob patterns; when set, only matching files are reviewed (monorepo scoping)"
+    required: false
+    default: ""
+  PATH_POLICIES:
+    description: "Path-based review policies, one per line: <glob> :: <instruction>"
+    required: false
+    default: ""
+  RESOLVE_OUTDATED:
+    description: "Resolve inline threads whose finding no longer appears"
+    required: false
+    default: "false"
+  REPORT_PATH:
+    description: "Optional path to write a JSON quality report (upload it as an artifact in your workflow)"
+    required: false
+    default: ""
+  IGNORE_LABEL:
+    description: "Pull requests carrying this label are skipped"
+    required: false
+    default: "ai-review-ignore"
+  MAX_CONCURRENCY:
+    description: "Maximum parallel AI chunk requests"
+    required: false
+    default: "2"
+
+outputs:
+  findings-count:
+    description: "Number of findings reported"
+  risk-level:
+    description: "Overall risk level: low, medium, high, or critical"
+  files-reviewed:
+    description: "Number of files reviewed after filtering"
+  partial-review:
+    description: "true when some files/chunks were skipped due to limits or failures"
+  tokens-used:
+    description: "Total provider tokens used, when reported by the provider"
+
+runs:
+  using: "node24"
+  main: "dist/index.js"
+
+branding:
+  icon: "check-circle"
+  color: "blue"
