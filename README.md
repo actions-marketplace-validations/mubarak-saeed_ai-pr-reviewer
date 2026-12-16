@@ -1,4 +1,8 @@
-# AI PR Reviewer
+<p align="center">
+  <img src="assets/logo.svg" alt="AI PR Reviewer logo" width="160" height="160">
+</p>
+
+<h1 align="center">AI PR Reviewer</h1>
 
 [![CI](https://github.com/mubarak-saeed/ai-pr-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/mubarak-saeed/ai-pr-reviewer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
