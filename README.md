@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Review pull request with AI
-        uses: mubarak-saeed/ai-pr-reviewer@v2
+        uses: mubarak-saeed/ai-pr-reviewer@main
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -67,6 +67,9 @@ jobs:
 
 That's it — open a PR and the review appears as a comment. More examples: [`examples/`](examples/)
 (Arabic review, monorepo, security gate).
+
+> **Version pinning:** examples use `@main` until the first tagged release.
+> Once `v2` is published, pin to `@v2` (or a full commit SHA) for stability.
 
 > **Fork PRs:** GitHub does not pass secrets to workflows from forks, so the action
 > cannot review fork PRs with your key. This is intentional; do not switch to
@@ -209,6 +212,13 @@ node eval/run.mjs # validate the evaluation dataset
 
 `dist/` is committed, as GitHub Actions requires. CI verifies it is up to date.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for adding providers.
+
+## Support & contributing
+
+- 🐛 Found a bug or have an idea? [Open an issue](https://github.com/mubarak-saeed/ai-pr-reviewer/issues/new/choose).
+- 💬 Questions and usage help: [Discussions](https://github.com/mubarak-saeed/ai-pr-reviewer/discussions).
+- 🤝 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+- ⭐ If this action saves you review time, a star helps other teams find it.
 
 ## License
 

@@ -17,7 +17,7 @@ jobs:
     if: github.event_name == 'pull_request' || github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
-      - uses: mubarak-saeed/ai-pr-reviewer@v2
+      - uses: mubarak-saeed/ai-pr-reviewer@main
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

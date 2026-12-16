@@ -11,7 +11,7 @@ jobs:
   ai-review:
     runs-on: ubuntu-latest
     steps:
-      - uses: mubarak-saeed/ai-pr-reviewer@v2
+      - uses: mubarak-saeed/ai-pr-reviewer@main
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

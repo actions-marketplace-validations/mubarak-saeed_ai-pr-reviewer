@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions & usage help
+    url: https://github.com/mubarak-saeed/ai-pr-reviewer/discussions
+    about: Ask how to configure or use the action
+  - name: 🔐 Security vulnerability
+    url: https://github.com/mubarak-saeed/ai-pr-reviewer/security/policy
+    about: Report security issues privately, not in a public issue

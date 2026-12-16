@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Review pull request with AI
-        uses: mubarak-saeed/ai-pr-reviewer@v2
+        uses: mubarak-saeed/ai-pr-reviewer@main
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
