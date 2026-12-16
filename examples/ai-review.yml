@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Review pull request with AI
-        uses: mubarak-saeed/ai-pr-reviewer@main
+        uses: mubarak-saeed/ai-pr-reviewer@v2
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PROVIDER: gemini
-          LANGUAGE: ar
+          LANGUAGE: en
           REVIEW_MODE: both
           EXCLUDE_FILES: |
             **/*.snap
