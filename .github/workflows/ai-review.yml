@@ -27,5 +27,5 @@ jobs:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           PROVIDER: gemini
           MODEL: gemini-2.5-flash
-          LANGUAGE: ar
+          LANGUAGE: en
           REVIEW_MODE: both
