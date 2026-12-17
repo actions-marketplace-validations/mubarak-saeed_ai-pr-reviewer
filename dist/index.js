@@ -41287,12 +41287,17 @@ function legacyFingerprint(finding) {
  * same bug re-reported with different wording produces the same suggested
  * code. Without suggested code, fall back to the legacy basis.
  */
+/** Fingerprint derived from an exact suggested fix in a file. Also used to
+ * recognize inline comments written before this fingerprint existed, by
+ * hashing the suggestion block already present in the comment body. */
+function suggestedCodeFingerprint(file, suggestedCode) {
+    const normalizedCode = suggestedCode.trim().split("\n").map((l) => l.trim()).join("\n");
+    return hashBasis([file, "suggested-code", normalizedCode].join("|"));
+}
 function fingerprint(finding) {
     const code = finding.suggestedCode?.trim();
-    if (code) {
-        const normalizedCode = code.split("\n").map((l) => l.trim()).join("\n");
-        return hashBasis([finding.file, "suggested-code", normalizedCode].join("|"));
-    }
+    if (code)
+        return suggestedCodeFingerprint(finding.file, code);
     return legacyFingerprint(finding);
 }
 function fingerprintMarker(finding) {
@@ -41622,7 +41627,18 @@ async function fetchExistingFingerprints(octokit, owner, repo, number) {
         pull_number: number,
         per_page: 100,
     });
-    return extractFingerprints(comments.map((c) => c.body ?? ""));
+    const fingerprints = extractFingerprints(comments.map((c) => c.body ?? ""));
+    // Transition compatibility: comments written before the suggested-code
+    // fingerprint existed carry only a legacy marker, but their suggestion
+    // block lets us derive the new fingerprint so the first post-upgrade
+    // re-run does not duplicate them.
+    for (const c of comments) {
+        const suggestion = (c.body ?? "").match(/```suggestion\n([\s\S]*?)```/);
+        if (suggestion && c.path) {
+            fingerprints.add(suggestedCodeFingerprint(c.path, suggestion[1]));
+        }
+    }
+    return fingerprints;
 }
 async function publishInlineReview(octokit, owner, repo, number, headSha, comments) {
     if (comments.length === 0)
