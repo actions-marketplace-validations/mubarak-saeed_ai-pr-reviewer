@@ -9,14 +9,38 @@ function normalize(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, " ").trim();
 }
 
-/** Stable fingerprint for a finding, independent of exact line drift. */
-export function fingerprint(finding: Finding): string {
-  const basis = [finding.file, finding.category, normalize(finding.title)].join("|");
+function hashBasis(basis: string): string {
   return createHash("sha256").update(basis).digest("hex").slice(0, 16);
 }
 
+/** Pre-v2.0.1 fingerprint: file + category + title. Kept for compatibility
+ * with inline comments and /ai-ignore registries written by older versions. */
+export function legacyFingerprint(finding: Finding): string {
+  return hashBasis([finding.file, finding.category, normalize(finding.title)].join("|"));
+}
+
+/**
+ * Stable fingerprint for a finding, independent of exact line drift and of
+ * the model rewording its title/category/severity between runs. When the
+ * finding carries an exact suggested fix, that fix is the identity: the
+ * same bug re-reported with different wording produces the same suggested
+ * code. Without suggested code, fall back to the legacy basis.
+ */
+export function fingerprint(finding: Finding): string {
+  const code = finding.suggestedCode?.trim();
+  if (code) {
+    const normalizedCode = code.split("\n").map((l) => l.trim()).join("\n");
+    return hashBasis([finding.file, "suggested-code", normalizedCode].join("|"));
+  }
+  return legacyFingerprint(finding);
+}
+
 export function fingerprintMarker(finding: Finding): string {
-  return `<!-- ai-pr-reviewer:finding:${fingerprint(finding)} -->`;
+  const fp = fingerprint(finding);
+  const legacy = legacyFingerprint(finding);
+  const markers = [`<!-- ai-pr-reviewer:finding:${fp} -->`];
+  if (legacy !== fp) markers.push(`<!-- ai-pr-reviewer:finding:${legacy} -->`);
+  return markers.join("\n");
 }
 
 export function extractFingerprints(commentBodies: string[]): Set<string> {
@@ -33,8 +57,10 @@ export function deduplicateFindings(findings: Finding[], existing: Set<string> =
   const out: Finding[] = [];
   for (const finding of findings) {
     const fp = fingerprint(finding);
-    if (seen.has(fp)) continue;
+    const legacy = legacyFingerprint(finding);
+    if (seen.has(fp) || seen.has(legacy)) continue;
     seen.add(fp);
+    seen.add(legacy);
     out.push(finding);
   }
   return out;
