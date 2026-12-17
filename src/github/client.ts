@@ -7,6 +7,7 @@ import {
   extractFingerprints,
   extractIgnoredFingerprints,
   formatIgnoredRegistry,
+  suggestedCodeFingerprint,
 } from "../review/deduplicate";
 
 export type Octokit = ReturnType<typeof github.getOctokit>;
@@ -125,7 +126,18 @@ export async function fetchExistingFingerprints(
     pull_number: number,
     per_page: 100,
   });
-  return extractFingerprints(comments.map((c: any) => c.body ?? ""));
+  const fingerprints = extractFingerprints(comments.map((c: any) => c.body ?? ""));
+  // Transition compatibility: comments written before the suggested-code
+  // fingerprint existed carry only a legacy marker, but their suggestion
+  // block lets us derive the new fingerprint so the first post-upgrade
+  // re-run does not duplicate them.
+  for (const c of comments as any[]) {
+    const suggestion = (c.body ?? "").match(/```suggestion\n([\s\S]*?)```/);
+    if (suggestion && c.path) {
+      fingerprints.add(suggestedCodeFingerprint(c.path, suggestion[1]));
+    }
+  }
+  return fingerprints;
 }
 
 export interface InlineComment {

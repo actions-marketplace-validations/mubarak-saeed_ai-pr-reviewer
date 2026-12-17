@@ -50,3 +50,16 @@ test("fingerprint survives model rewording when suggested code is the same", () 
   const legacyExisting = extractFingerprints([fingerprintMarker(legacyOnly)]);
   assert.equal(deduplicateFindings([reworded], legacyExisting).length, 0);
 });
+
+test("suggestedCodeFingerprint matches fingerprint for transition dedup", async () => {
+  const { suggestedCodeFingerprint } = await import("../src/review/deduplicate");
+  const finding: Finding = {
+    file: "src/fixture.ts", line: 3, severity: "high", category: "correctness",
+    confidence: 1, title: "Any wording", description: "d",
+    suggestedCode: "  return value % 2 === 0;",
+  };
+  assert.equal(
+    suggestedCodeFingerprint("src/fixture.ts", "return value % 2 === 0;\n"),
+    fingerprint(finding)
+  );
+});

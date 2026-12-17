@@ -26,12 +26,17 @@ export function legacyFingerprint(finding: Finding): string {
  * same bug re-reported with different wording produces the same suggested
  * code. Without suggested code, fall back to the legacy basis.
  */
+/** Fingerprint derived from an exact suggested fix in a file. Also used to
+ * recognize inline comments written before this fingerprint existed, by
+ * hashing the suggestion block already present in the comment body. */
+export function suggestedCodeFingerprint(file: string, suggestedCode: string): string {
+  const normalizedCode = suggestedCode.trim().split("\n").map((l) => l.trim()).join("\n");
+  return hashBasis([file, "suggested-code", normalizedCode].join("|"));
+}
+
 export function fingerprint(finding: Finding): string {
   const code = finding.suggestedCode?.trim();
-  if (code) {
-    const normalizedCode = code.split("\n").map((l) => l.trim()).join("\n");
-    return hashBasis([finding.file, "suggested-code", normalizedCode].join("|"));
-  }
+  if (code) return suggestedCodeFingerprint(finding.file, code);
   return legacyFingerprint(finding);
 }
 
