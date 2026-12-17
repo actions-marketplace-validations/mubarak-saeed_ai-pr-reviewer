@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chunkFiles, commentableLines } from "../src/review/chunker";
+import { annotatePatch, chunkFiles, commentableLines, renderFileDiff } from "../src/review/chunker";
 import type { ChangedFile } from "../src/types";
 
 const file = (filename: string, patch: string): ChangedFile => ({
@@ -20,4 +20,15 @@ test("commentableLines tracks new-file line numbers", () => {
   const patch = ["@@ -10,3 +10,4 @@", " context", "-removed", "+added", "+added2", " tail"].join("\n");
   const lines = commentableLines(patch);
   assert.deepEqual([...lines].sort((a, b) => a - b), [10, 11, 12, 13]);
+});
+
+test("annotatePatch labels new-file line numbers for the model", () => {
+  const patch = ["@@ -10,3 +10,4 @@", " context", "-removed", "+added", "+added2", " tail"].join("\n");
+  const annotated = annotatePatch(patch);
+  assert.ok(annotated.includes("L10:  context"));
+  assert.ok(annotated.includes("\n-removed"));
+  assert.ok(annotated.includes("L11: +added"));
+  assert.ok(annotated.includes("L12: +added2"));
+  assert.ok(annotated.includes("L13:  tail"));
+  assert.ok(renderFileDiff(file("a.ts", patch)).includes("L11: +added"));
 });

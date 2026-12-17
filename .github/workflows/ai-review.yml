@@ -1,0 +1,31 @@
+name: AI Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request && (contains(github.event.comment.body, '/ai-review') || contains(github.event.comment.body, '/ai-explain') || contains(github.event.comment.body, '/ai-ignore'))) ||
+      (github.event_name == 'pull_request_review_comment' && (contains(github.event.comment.body, '/ai-review') || contains(github.event.comment.body, '/ai-explain') || contains(github.event.comment.body, '/ai-ignore')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: mubarak-saeed/ai-pr-reviewer@main
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          PROVIDER: gemini
+          MODEL: gemini-2.5-flash
+          LANGUAGE: en
+          REVIEW_MODE: both

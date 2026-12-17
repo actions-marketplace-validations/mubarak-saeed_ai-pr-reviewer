@@ -4,7 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
-## [2.0.0] - Unreleased
+## [2.0.1] - 2026-12-17
+
+### Fixed
+- Inline findings no longer duplicate on re-runs when the model rewords a
+  finding's title/category: the fingerprint now keys on the suggested fix
+  when present (legacy fingerprints remain recognized).
+- Diff lines sent to the model are annotated with explicit new-file line
+  numbers (`L<n>:`), preventing one-line drift in finding locations and
+  suggested changes anchored to the wrong line.
+
+## [2.0.0] - 2026-12-17
 
 ### Added
 - OpenAI and Anthropic providers alongside Gemini (BYOK, one interface).

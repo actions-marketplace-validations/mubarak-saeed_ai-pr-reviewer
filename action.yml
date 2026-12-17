@@ -1,4 +1,4 @@
-name: "AI PR Reviewer"
+name: "AI PR Reviewer BYOK"
 description: "Review pull requests with AI using your own API key (BYOK). Zero-server, privacy-first."
 author: "Mubarak Saeed"
 
@@ -107,5 +107,5 @@ runs:
   main: "dist/index.js"
 
 branding:
-  icon: "check-circle"
-  color: "blue"
+  icon: "message-circle"
+  color: "purple"

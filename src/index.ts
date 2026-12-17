@@ -13,7 +13,7 @@ import {
   buildExplainPrompt,
   resolveLanguageCode,
 } from "./review/prompt";
-import { deduplicateFindings, fingerprint } from "./review/deduplicate";
+import { deduplicateFindings, fingerprint, legacyFingerprint } from "./review/deduplicate";
 import { formatSummary, formatInlineComment, formatExplain } from "./review/formatter";
 import { redactSecrets, type SecretHit } from "./review/redact";
 import { policiesForFiles } from "./review/policies";
@@ -284,7 +284,7 @@ export async function runReview(
 
   if (config.resolveOutdated) {
     try {
-      const current = new Set(findings.map((f) => fingerprint(f)));
+      const current = new Set(findings.flatMap((f) => [fingerprint(f), legacyFingerprint(f)]));
       const resolved = await resolveOutdatedThreads(octokit, owner, repo, pr.number, current);
       if (resolved) core.info(`Resolved ${resolved} outdated inline thread(s).`);
     } catch (err) {

@@ -1,4 +1,8 @@
-# AI PR Reviewer
+<p align="center">
+  <img src="assets/logo.svg" alt="AI PR Reviewer logo" width="160" height="160">
+</p>
+
+<h1 align="center">AI PR Reviewer</h1>
 
 [![CI](https://github.com/mubarak-saeed/ai-pr-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/mubarak-saeed/ai-pr-reviewer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -61,12 +65,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PROVIDER: gemini
-          LANGUAGE: ar
+          LANGUAGE: en
           REVIEW_MODE: both
 ```
 
 That's it — open a PR and the review appears as a comment. More examples: [`examples/`](examples/)
 (Arabic review, monorepo, security gate).
+
+> **Version pinning:** examples pin to `@v2`, the moving major-version tag.
+> Pin to a full commit SHA for maximum stability.
 
 > **Fork PRs:** GitHub does not pass secrets to workflows from forks, so the action
 > cannot review fork PRs with your key. This is intentional; do not switch to
@@ -209,6 +216,13 @@ node eval/run.mjs # validate the evaluation dataset
 
 `dist/` is committed, as GitHub Actions requires. CI verifies it is up to date.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for adding providers.
+
+## Support & contributing
+
+- 🐛 Found a bug or have an idea? [Open an issue](https://github.com/mubarak-saeed/ai-pr-reviewer/issues/new/choose).
+- 💬 Questions and usage help: [Discussions](https://github.com/mubarak-saeed/ai-pr-reviewer/discussions).
+- 🤝 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+- ⭐ If this action saves you review time, a star helps other teams find it.
 
 ## License
 
