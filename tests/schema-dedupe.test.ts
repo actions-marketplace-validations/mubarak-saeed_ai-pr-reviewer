@@ -29,3 +29,24 @@ test("extracts fingerprints from prior comments", () => {
   assert.ok(found.has(fingerprint(finding("A"))));
   assert.equal(deduplicateFindings([finding("A")], found).length, 0);
 });
+
+test("fingerprint survives model rewording when suggested code is the same", () => {
+  const first: Finding = {
+    file: "src/fixture.ts", line: 19, severity: "critical", category: "security",
+    confidence: 1, title: "Incorrect authorization logic granting admin access to regular users",
+    description: "d", suggestedCode: '  return role === "admin";',
+  };
+  const reworded: Finding = {
+    file: "src/fixture.ts", line: 20, severity: "critical", category: "security",
+    confidence: 1, title: "Broken Access Control in canAccessAdmin",
+    description: "d2", suggestedCode: 'return role === "admin";',
+  };
+  assert.equal(fingerprint(first), fingerprint(reworded));
+  // Existing inline comment from the first run suppresses the reworded rerun.
+  const existing = extractFingerprints([fingerprintMarker(first)]);
+  assert.equal(deduplicateFindings([reworded], existing).length, 0);
+  // A legacy (pre-fix) marker also suppresses it via the legacy fingerprint.
+  const legacyOnly: Finding = { ...reworded, suggestedCode: undefined };
+  const legacyExisting = extractFingerprints([fingerprintMarker(legacyOnly)]);
+  assert.equal(deduplicateFindings([reworded], legacyExisting).length, 0);
+});

@@ -6,9 +6,35 @@ export interface Chunk {
   chars: number;
 }
 
+/**
+ * Annotate a unified diff with explicit new-file line numbers (L<n>:) on
+ * context and added lines, so the model copies the line number instead of
+ * counting from the hunk header — counting drifted by one in live testing
+ * and produced suggestions anchored to the wrong line.
+ */
+export function annotatePatch(patch: string): string {
+  let newLine = 0;
+  let inHunk = false;
+  return patch.split("\n").map((raw) => {
+    const hunk = raw.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (hunk) {
+      newLine = Number(hunk[1]);
+      inHunk = true;
+      return raw;
+    }
+    if (!inHunk) return raw;
+    if (raw.startsWith("+") && !raw.startsWith("+++")) {
+      return `L${newLine++}: ${raw}`;
+    }
+    if (raw.startsWith("-") && !raw.startsWith("---")) return raw;
+    if (raw.startsWith("\\")) return raw;
+    return `L${newLine++}: ${raw}`;
+  }).join("\n");
+}
+
 export function renderFileDiff(file: ChangedFile): string {
   const header = `### File: ${file.filename} (${file.status}, +${file.additions}/-${file.deletions})`;
-  return `${header}\n\`\`\`diff\n${file.patch ?? ""}\n\`\`\``;
+  return `${header}\n\`\`\`diff\n${annotatePatch(file.patch ?? "")}\n\`\`\``;
 }
 
 /**
@@ -45,7 +71,7 @@ export function chunkFiles(files: ChangedFile[], maxCharsPerChunk: number): Chun
 }
 
 function splitLargeFile(file: ChangedFile, maxChars: number): string[] {
-  const patch = file.patch ?? "";
+  const patch = annotatePatch(file.patch ?? "");
   const hunks = patch.split(/(?=^@@ )/m).filter(Boolean);
   const parts: string[] = [];
   let buf = "";
