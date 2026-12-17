@@ -24,7 +24,7 @@
     "typecheck": "tsc --noEmit"
   },
   "type": "module",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "Mubarak Saeed",
   "homepage": "https://github.com/mubarak-saeed/ai-pr-reviewer#readme",
   "repository": {
