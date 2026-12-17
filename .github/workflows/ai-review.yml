@@ -17,8 +17,8 @@ jobs:
   review:
     if: >-
       github.event_name == 'pull_request' ||
-      (github.event.issue.pull_request && contains(github.event.comment.body, '/ai-review')) ||
-      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '/ai-review'))
+      (github.event.issue.pull_request && (contains(github.event.comment.body, '/ai-review') || contains(github.event.comment.body, '/ai-explain') || contains(github.event.comment.body, '/ai-ignore'))) ||
+      (github.event_name == 'pull_request_review_comment' && (contains(github.event.comment.body, '/ai-review') || contains(github.event.comment.body, '/ai-explain') || contains(github.event.comment.body, '/ai-ignore')))
     runs-on: ubuntu-latest
     steps:
       - uses: mubarak-saeed/ai-pr-reviewer@main
