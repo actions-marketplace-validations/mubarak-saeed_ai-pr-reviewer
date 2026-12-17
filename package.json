@@ -6,7 +6,7 @@
   },
   "description": "Review pull requests with AI using your own API key (BYOK). Zero-server GitHub Action.",
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@vercel/ncc": "^0.45.1",
     "tsx": "^4.19.0",
     "typescript": "^5.9.0"
